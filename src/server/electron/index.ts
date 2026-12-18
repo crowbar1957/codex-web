@@ -710,6 +710,24 @@ class WebContentsView {
 // itself. SIGTERM first so cleanup handlers can run, with a hard exit
 // fallback. Note a service manager with Restart=always will relaunch it.
 function insertCloseCodexMenuItem(menu: Menu): void {
+  // Hide the desktop "log out" and "quit" entries: neither makes sense
+  // for the web host (third-party API login, 关闭 Codex below replaces
+  // quit). visible=false keeps the items addressable for the main
+  // process while the frontend menu skips them.
+  const hideDesktopOnlyItems = (items: MenuItem[]): void => {
+    for (const item of items) {
+      if (
+        item.role === "quit" ||
+        (typeof item.label === "string" &&
+          /退出登录|退出\s*Codex|log\s*out|sign\s*out|quit/i.test(item.label))
+      ) {
+        item.visible = false;
+      }
+      if (item.submenu) hideDesktopOnlyItems(item.submenu.items);
+    }
+  };
+  hideDesktopOnlyItems(menu.items);
+
   for (const top of menu.items) {
     const items = top.submenu?.items;
     if (!items) continue;
@@ -718,7 +736,8 @@ function insertCloseCodexMenuItem(menu: Menu): void {
       (item) =>
         item.role === "quit" ||
         (typeof item.label === "string" &&
-          /退出|quit|exit/i.test(item.label)),
+          /退出\s*Codex|quit|exit/i.test(item.label) &&
+          !/登录/.test(item.label)),
     );
     if (quitIndex === -1) continue;
     const closeItem = new MenuItem({
