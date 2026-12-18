@@ -1,0 +1,13 @@
+diff --git a/.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js b/.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js
+index 867bc57..1844268 100644
+--- a/.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js
++++ b/.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js
+@@ -222384,7 +222384,7 @@ ${c}
+           n.level >= t.LogLevel.Error && console.error(" ERROR ", ...r(e));
+         }
+       }
+-      ((t.Log = n), (n.level = t.LogLevel.Warn));
++      ((t.Log = n), (n.level = t.LogLevel.None));
+     },
+     17286(e, t) {
+       "use strict";
