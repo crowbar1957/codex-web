@@ -745,16 +745,20 @@ class Menu {
   }
 }
 
+let nextMenuCommandId = 1;
+
 class MenuItem {
+  accelerator?: string;
   checked?: boolean;
-  click?: (...args: unknown[]) => unknown;
-  enabled?: boolean;
+  click: (...args: unknown[]) => unknown = () => {};
+  commandId: number = nextMenuCommandId++;
+  enabled = true;
   id?: string;
   label?: string;
   role?: string;
   submenu?: Menu;
-  type?: string;
-  visible?: boolean;
+  type = "normal";
+  visible = true;
 
   constructor(...args: unknown[]) {
     log("new MenuItem", args);
@@ -764,18 +768,23 @@ class MenuItem {
     }
     this.checked =
       typeof options.checked === "boolean" ? options.checked : undefined;
-    this.click =
-      typeof options.click === "function"
-        ? (options.click as (...args: unknown[]) => unknown)
-        : undefined;
-    this.enabled =
-      typeof options.enabled === "boolean" ? options.enabled : undefined;
+    if (typeof options.click === "function") {
+      this.click = options.click as (...args: unknown[]) => unknown;
+    }
+    if (typeof options.enabled === "boolean") {
+      this.enabled = options.enabled;
+    }
     this.id = typeof options.id === "string" ? options.id : undefined;
     this.label = typeof options.label === "string" ? options.label : undefined;
     this.role = typeof options.role === "string" ? options.role : undefined;
-    this.type = typeof options.type === "string" ? options.type : undefined;
-    this.visible =
-      typeof options.visible === "boolean" ? options.visible : undefined;
+    this.accelerator =
+      typeof options.accelerator === "string" ? options.accelerator : undefined;
+    if (typeof options.type === "string") {
+      this.type = options.type;
+    }
+    if (typeof options.visible === "boolean") {
+      this.visible = options.visible;
+    }
 
     const submenu = options.submenu;
     if (Array.isArray(submenu)) {
