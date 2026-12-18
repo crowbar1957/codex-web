@@ -225,6 +225,53 @@ function importMessagePorts(ids: string[]): MessagePort[] {
   });
 }
 
+
+// Server-side shell.openPath/openExternal arrive here: open the file
+// (via the /@fs/ static route) or URL in a new browser tab.
+function openInBrowser(payload: unknown): void {
+  if (!isRecord(payload) || typeof payload.value !== "string") return;
+  let url: string;
+  if (payload.kind === "file") {
+    const encoded = payload.value
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/");
+    url = `${window.location.origin}/@fs${encoded.startsWith("/") ? encoded : `/${encoded}`}`;
+  } else if (/^(https?|mailto):/i.test(payload.value)) {
+    url = payload.value;
+  } else {
+    return;
+  }
+  if (window.open(url, "_blank", "noopener")) return;
+  // Popup blocked (no user activation left): leave a clickable link.
+  const toast = document.createElement("a");
+  toast.href = url;
+  toast.target = "_blank";
+  toast.rel = "noopener";
+  toast.textContent = `打开：${payload.value}`;
+  toast.style.cssText = [
+    "position:fixed",
+    "left:50%",
+    "bottom:24px",
+    "transform:translateX(-50%)",
+    "z-index:99999",
+    "max-width:80vw",
+    "overflow:hidden",
+    "text-overflow:ellipsis",
+    "white-space:nowrap",
+    "padding:8px 16px",
+    "border-radius:999px",
+    "font-size:13px",
+    "background:var(--color-token-dropdown-background,#fff)",
+    "color:var(--color-token-text-link-foreground,#2563eb)",
+    "border:1px solid var(--color-token-border-light,rgba(127,127,127,0.3))",
+    "box-shadow:0 8px 24px rgba(0,0,0,0.18)",
+  ].join(";");
+  document.body.appendChild(toast);
+  window.setTimeout(() => toast.remove(), 15000);
+  toast.addEventListener("click", () => toast.remove());
+}
+
 function handleIncomingMessage(message: MainToRendererMessage): void {
   if (message.type === "ipc-main-post-message") {
     emitRendererEvent(
@@ -236,6 +283,10 @@ function handleIncomingMessage(message: MainToRendererMessage): void {
   }
 
   if (message.type === "ipc-main-event") {
+    if (message.channel === "codex-web:open-in-browser") {
+      openInBrowser(message.args[0]);
+      return;
+    }
     emitRendererEvent(message.channel, message.args);
     return;
   }
