@@ -1,0 +1,21 @@
+{
+  "name": "codex-web",
+  "version": "0.0.1",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "server": "CODEX_CLI_PATH=$(which codex) node src/server/main.js"
+  },
+  "repository": "git@github.com:0xcaff/codex-web.git",
+  "author": "martin <martincharles07@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@fastify/multipart": "^10.0.0",
+    "@fastify/static": "^9.1.1",
+    "@ungap/structured-clone": "^1.4.0",
+    "better-sqlite3": "^12.11.1",
+    "fastify": "^5.8.5",
+    "glob": "^13.0.6",
+    "ws": "^8.20.0"
+  }
+}
