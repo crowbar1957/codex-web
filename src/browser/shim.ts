@@ -12,6 +12,7 @@ import {
   openSelectWorkspaceRootDialog,
   type WorkspaceDirectoryEntries,
 } from "./workspace-root-dialog";
+import { initUsageStatusBar } from "./usage-status-bar";
 
 type IpcListener = (event: unknown, ...args: unknown[]) => void;
 
@@ -733,6 +734,7 @@ export const ipcRenderer = {
 };
 
 ensureSocket();
+initUsageStatusBar();
 
 export const contextBridge = {
   exposeInMainWorld(_key: string, _api: unknown): void {
