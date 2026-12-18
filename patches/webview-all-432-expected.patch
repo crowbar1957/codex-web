@@ -1,0 +1,12 @@
+--- a/webview/assets/async/620656.1298e6f5b8.js
++++ b/webview/assets/async/620656.1298e6f5b8.js
+@@ -78268,7 +78268,8 @@
+             (d instanceof Error && "AbortError" === d.name) ||
+             (d instanceof s.fk &&
+               (n?.expectedErrorStatuses?.includes(d.status) ||
+-                n?.isExpectedError?.(d)))
++                n?.isExpectedError?.(d))) ||
++            (d instanceof s.fk && 432 === d.status)
+           )
+             throw d;
+           throw (
