@@ -81,4 +81,5 @@ patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-ena
 # reads them through scratch/webview/src/locales.
 mkdir -p scratch/webview/src
 ln -sfn ../../asar/native-menu-locales scratch/webview/src/locales
+patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-wham-usage-432-null.patch
 rm -rf scratch/asar/node_modules/better-sqlite3

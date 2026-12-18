@@ -1,0 +1,13 @@
+diff --git a/webview/assets/async/952782.9d28e6f4fa.js b/webview/assets/async/952782.9d28e6f4fa.js
+index 1142002..bc96bfb 100644
+--- a/webview/assets/async/952782.9d28e6f4fa.js
++++ b/webview/assets/async/952782.9d28e6f4fa.js
+@@ -276459,7 +276459,7 @@ ${t.join("\n")}`
+         });
+         return (0, I.M)(s);
+       } catch (e) {
+-        if (e instanceof g.fk && [401, 403, 404].includes(e.status))
++        if (e instanceof g.fk && [401, 403, 404, 432].includes(e.status))
+           return null;
+         throw e;
+       }
