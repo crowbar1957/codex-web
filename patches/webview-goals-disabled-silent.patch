@@ -1,0 +1,18 @@
+diff --git a/webview/assets/async/952782.9d28e6f4fa.js b/webview/assets/async/952782.9d28e6f4fa.js
+index bc96bfb..749c664 100644
+--- a/webview/assets/async/952782.9d28e6f4fa.js
++++ b/webview/assets/async/952782.9d28e6f4fa.js
+@@ -55978,8 +55978,11 @@ Use this reference with read_thread, send_message_to_thread, or wait_threads whe
+                           )
+                           .catch(
+                             (t) => (
+-                              e.logger.warning(
+-                                "Failed to hydrate thread goal after resume",
++                              t?.message?.includes(
++                                "goals feature is disabled",
++                              ) ||
++                                e.logger.warning(
++                                  "Failed to hydrate thread goal after resume",
+                                 {
+                                   safe: { conversationId: b },
+                                   sensitive: { error: t },
