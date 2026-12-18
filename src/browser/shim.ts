@@ -481,10 +481,12 @@ window.__ELECTRON_SHIM__ = ((): ElectronShimState => {
         }
 
         if (evaluation.name === "1042620455") {
-          // Remote control (Slingshot).
+          // Remote control (Slingshot). Disabled: without a ChatGPT
+          // workspace sign-in (third-party API login) it only spams
+          // sync_failed errors.
           return {
             ...evaluation,
-            value: true,
+            value: false,
           };
         }
 
