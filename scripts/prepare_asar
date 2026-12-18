@@ -77,4 +77,8 @@ patch --batch --forward --strip 1 --directory scratch/asar < patches/app-goals-d
 patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-goals-disabled-silent.patch
 patch --batch --forward --strip 1 --directory scratch/asar < patches/app-git-no-origin-not-warning.patch
 patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-enable-i18n.patch
+# Application-menu locale files live in the app bundle; the main process
+# reads them through scratch/webview/src/locales.
+mkdir -p scratch/webview/src
+ln -sfn ../../asar/native-menu-locales scratch/webview/src/locales
 rm -rf scratch/asar/node_modules/better-sqlite3
