@@ -72,4 +72,5 @@ patch --batch --forward --strip 1 --directory scratch/asar < patches/app-refresh
 patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-statsig-log-none.patch
 patch --batch --forward --strip 1 --directory scratch/asar < patches/app-statsig-log-none.patch
 patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-all-432-expected.patch
+patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-resize-observer-filter.patch
 rm -rf scratch/asar/node_modules/better-sqlite3

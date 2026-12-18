@@ -1,0 +1,18 @@
+diff --git a/webview/assets/async/949260.10b0246b99.js b/webview/assets/async/949260.10b0246b99.js
+index 4f490e4..86afbb8 100644
+--- a/webview/assets/async/949260.10b0246b99.js
++++ b/webview/assets/async/949260.10b0246b99.js
+@@ -31859,6 +31859,13 @@ export const __webpack_modules__ = {
+     (xS && (document.body.tabIndex = -1),
+       (0, v3.ry)(),
+       window.addEventListener("error", (e) => {
++        if (
++          typeof e?.message === "string" &&
++          e.message.startsWith("ResizeObserver loop")
++        ) {
++          e.preventDefault();
++          return;
++        }
+         let t =
+           e?.error?.stack ?? e?.error?.message ?? e?.message ?? "Unknown error";
+         nC.O1.dispatchMessage("log-message", {
