@@ -1,3 +1,7 @@
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { inspect } from "node:util";
 import { NetRequest } from "./net-request";
 import { MessageChannelMain, type MessagePortMain } from "./message-port";
@@ -700,6 +704,7 @@ class WebContentsView {
   }
 }
 
+
 class Menu {
   static applicationMenu: Menu | null = null;
   items: MenuItem[] = [];
@@ -825,6 +830,103 @@ class Notification {
     log("Notification.show", []);
   }
 }
+
+
+// Electron's shell module was missing entirely, so named imports of it in
+// the main process were undefined and every "open file" action threw
+// "Cannot read properties of undefined (reading 'openPath')". There is no
+// desktop session attached to the web host, so opening delegates to the
+// host OS opener (xdg-open/open) detached; on a headless host that is a
+// harmless no-op instead of an error.
+function openWithHostOpener(target: string): void {
+  const command =
+    process.platform === "darwin"
+      ? "open"
+      : process.platform === "win32"
+        ? "explorer"
+        : "xdg-open";
+  try {
+    const child = spawn(command, [target], {
+      detached: true,
+      stdio: "ignore",
+    });
+    child.on("error", () => {});
+    child.unref();
+  } catch {
+    // No opener available; opening is best-effort in the web host.
+  }
+}
+
+// Ask connected browsers to open a file (served via the /@fs/ static
+// route in main.ts) or an external URL in a new tab. The preload shim
+// intercepts this channel; it never reaches the app itself.
+function broadcastOpenInBrowser(kind: "file" | "url", value: string): boolean {
+  const bridge = getIpcMainBridgeState();
+  if (!bridge.sendToRenderer) return false;
+  let sent = false;
+  for (const window of BrowserWindow.getAllWindows()) {
+    bridge.sendToRenderer(window.webContents.id as number, {
+      type: "ipc-main-event",
+      channel: "codex-web:open-in-browser",
+      args: [{ kind, value }],
+    });
+    sent = true;
+  }
+  return sent;
+}
+
+const shell = {
+  async openPath(filePath: string): Promise<string> {
+    log("shell.openPath", [filePath]);
+    if (!fs.existsSync(filePath)) {
+      return `Path does not exist: ${filePath}`;
+    }
+    if (!broadcastOpenInBrowser("file", filePath)) {
+      openWithHostOpener(filePath);
+    }
+    return "";
+  },
+  async openExternal(url: string): Promise<void> {
+    log("shell.openExternal", [url]);
+    if (!broadcastOpenInBrowser("url", url)) {
+      openWithHostOpener(url);
+    }
+  },
+  showItemInFolder(filePath: string): void {
+    log("shell.showItemInFolder", [filePath]);
+    // No file manager in the browser; opening the file itself is the
+    // closest equivalent.
+    if (!broadcastOpenInBrowser("file", filePath)) {
+      openWithHostOpener(path.dirname(filePath));
+    }
+  },
+  async trashItem(filePath: string): Promise<void> {
+    log("shell.trashItem", [filePath]);
+    const trashDir = path.join(
+      os.homedir(),
+      ".local",
+      "share",
+      "Trash",
+      "files",
+    );
+    await fs.promises.mkdir(trashDir, { recursive: true });
+    let destination = path.join(trashDir, path.basename(filePath));
+    if (fs.existsSync(destination)) {
+      destination = `${destination}.${Date.now()}`;
+    }
+    try {
+      await fs.promises.rename(filePath, destination);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EXDEV") throw error;
+      await fs.promises.cp(filePath, destination, { recursive: true });
+      await fs.promises.rm(filePath, { recursive: true, force: true });
+    }
+  },
+  readShortcutLink(): Record<string, unknown> {
+    return {};
+  },
+  beep(): void {},
+};
 
 const dialog = {
   async showMessageBox(...args: unknown[]): Promise<{ response: number }> {
@@ -1140,6 +1242,7 @@ const electronModule = new Proxy(
     WebContentsView,
     webContents,
     dialog,
+    shell,
   } as Record<string, unknown>,
   {
     get(target, prop) {
@@ -1176,5 +1279,6 @@ export {
   webContents,
   crashReporter,
   dialog,
+  shell,
 };
 export default electronModule;
