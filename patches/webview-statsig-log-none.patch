@@ -1,0 +1,11 @@
+--- a/webview/assets/async/620656.1298e6f5b8.js
++++ b/webview/assets/async/620656.1298e6f5b8.js
+@@ -85806,7 +85806,7 @@
+         r.level >= t.LogLevel.Error && console.error(" ERROR ", ...n(e));
+       }
+     }
+-    ((t.Log = r), (r.level = t.LogLevel.Warn));
++    ((t.Log = r), (r.level = t.LogLevel.None));
+   },
+   NF68: function (e, t) {
+     (Object.defineProperty(t, "__esModule", { value: !0 }),
