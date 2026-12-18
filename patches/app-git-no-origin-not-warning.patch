@@ -1,0 +1,17 @@
+diff --git a/.vite/build/worker.js b/.vite/build/worker.js
+index 81a780d..e878d51 100644
+--- a/.vite/build/worker.js
++++ b/.vite/build/worker.js
+@@ -17511,7 +17511,11 @@ ${o}`,
+               let e =
+                   null != i ? "output_limit" : $ ? "timed_out" : "nonzero_exit",
+                 t = Date.now() - R;
+-              nc().warning("git.command.complete", {
++              nc()[
++                1 === Y && M.includes("config --get remote.")
++                  ? "debug"
++                  : "warning"
++              ]("git.command.complete", {
+                 safe: G(!1, Y, t, e, W, f?.gitErrorKind),
+                 sensitive: L,
+               });
