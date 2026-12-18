@@ -1,0 +1,18 @@
+diff --git a/.vite/build/app-server-host.js b/.vite/build/app-server-host.js
+index c684ea1..1cb3bad 100644
+--- a/.vite/build/app-server-host.js
++++ b/.vite/build/app-server-host.js
+@@ -118144,8 +118144,11 @@ ${i}
+                               )
+                               .catch(
+                                 (t) => (
+-                                  e.logger.warning(
+-                                    "Failed to hydrate thread goal after resume",
++                                  t?.message?.includes(
++                                    "goals feature is disabled",
++                                  ) ||
++                                    e.logger.warning(
++                                      "Failed to hydrate thread goal after resume",
+                                     {
+                                       safe: { conversationId: b },
+                                       sensitive: { error: t },
