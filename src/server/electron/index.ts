@@ -649,6 +649,19 @@ class BrowserWindow {
     return this.getBounds();
   }
 
+  getContentBounds(): { height: number; width: number; x: number; y: number } {
+    return this.getBounds();
+  }
+
+  setContentBounds(nextBounds: {
+    height?: number;
+    width?: number;
+    x?: number;
+    y?: number;
+  }): void {
+    this.setBounds(nextBounds);
+  }
+
   setBounds(nextBounds: {
     height?: number;
     width?: number;
