@@ -1,0 +1,12 @@
+diff --git a/webview/assets/async/952782.9d28e6f4fa.js b/webview/assets/async/952782.9d28e6f4fa.js
+index f387c26..1142002 100644
+--- a/webview/assets/async/952782.9d28e6f4fa.js
++++ b/webview/assets/async/952782.9d28e6f4fa.js
+@@ -276453,6 +276453,7 @@ ${t.join("\n")}`
+             ...(null == r ? {} : { [o.zBc]: r.accountId }),
+           },
+           expectedIdentity: r,
++          expectedErrorStatuses: [432],
+           onResponseHeaders: i,
+           signal: a,
+         });
