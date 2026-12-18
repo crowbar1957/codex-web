@@ -1,0 +1,13 @@
+diff --git a/webview/assets/async/952782.9d28e6f4fa.js b/webview/assets/async/952782.9d28e6f4fa.js
+index f573931..f387c26 100644
+--- a/webview/assets/async/952782.9d28e6f4fa.js
++++ b/webview/assets/async/952782.9d28e6f4fa.js
+@@ -280028,7 +280028,7 @@ ${t.join("\n")}`
+         { data: D } = (0, s.Ul)(m.v),
+         M = (0, p.Ou)("72216192");
+       O[0] !== M
+-        ? ((t = M?.get("enable_i18n", !1)), (O[0] = M), (O[1] = t))
++        ? ((t = M?.get("enable_i18n", !0)), (O[0] = M), (O[1] = t))
+         : (t = O[1]);
+       let L = t,
+         U = M?.get("locale_source", "IDE"),

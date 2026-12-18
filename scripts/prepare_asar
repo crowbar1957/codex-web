@@ -76,4 +76,5 @@ patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-res
 patch --batch --forward --strip 1 --directory scratch/asar < patches/app-goals-disabled-silent.patch
 patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-goals-disabled-silent.patch
 patch --batch --forward --strip 1 --directory scratch/asar < patches/app-git-no-origin-not-warning.patch
+patch --batch --forward --strip 1 --directory scratch/asar < patches/webview-enable-i18n.patch
 rm -rf scratch/asar/node_modules/better-sqlite3
