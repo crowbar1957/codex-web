@@ -1,0 +1,104 @@
+name: Build codex-web
+
+# Manual only: Actions tab -> Build codex-web -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      node-version:
+        description: "Node.js version (match the deployment host)"
+        required: true
+        default: "26"
+        type: string
+      include-node-modules:
+        description: "Bundle production node_modules into the package"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+
+      - name: Install system build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip patch build-essential python3
+
+      # --ignore-scripts: the root prepare script would otherwise run
+      # the full desktop download/build during install, before the
+      # better-sqlite3 upgrade below. Native deps used at build time
+      # ship prebuilds; better-sqlite3 gets its install script in the
+      # upgrade step.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # better-sqlite3 12.9.0 (lockfile) has no Node 26 prebuilds;
+      # 12.11.1+ does. --no-save keeps the lockfile untouched.
+      - name: Upgrade better-sqlite3 for Node 26 prebuilds
+        if: inputs.node-version == '26'
+        run: npm install --no-save better-sqlite3@^12.11.1
+
+      # scripts/prepare downloads the Codex desktop zip, unpacks the
+      # asar bundles, applies patches/*.patch, then builds the browser
+      # preload and the server.
+      - name: Build
+        run: npm run prepare
+
+      - name: Verify build outputs
+        run: |
+          test -f src/server/main.js
+          test -f src/server/module.js
+          test -f src/server/electron/index.js
+          test -f scratch/asar/webview/assets/preload.js
+          node --check src/server/main.js
+          node --check src/server/electron/index.js
+
+      - name: Prune dev dependencies
+        if: inputs.include-node-modules
+        run: npm prune --omit=dev
+
+      - name: Package
+        id: package
+        run: |
+          set -euo pipefail
+          name="codex-web-${GITHUB_SHA::7}"
+          mkdir -p "dist/$name/src/server" "dist/$name/scratch"
+          cp package.json package-lock.json "dist/$name/"
+          cp README.md "dist/$name/" 2>/dev/null || true
+          # Built server JS, keeping the src/server layout.
+          (cd src/server && find . -name '*.js' -print0 |
+            tar --null -cf - -T -) | tar -xf - -C "dist/$name/src/server"
+          cp -a scratch/asar "dist/$name/scratch/"
+          # Menu-locale symlink created by prepare_asar.
+          mkdir -p "dist/$name/scratch/webview/src"
+          cp -a scratch/webview/src/locales "dist/$name/scratch/webview/src/"
+          if [ "${{ inputs.include-node-modules }}" = "true" ]; then
+            cp -a node_modules "dist/$name/"
+          fi
+          tar -czf "dist/$name.tar.gz" -C dist "$name"
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+          ls -lh dist/
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: |
+            dist/${{ steps.package.outputs.name }}.tar.gz
+            dist/${{ steps.package.outputs.name }}.tar.gz.sha256
+          retention-days: 14
+          if-no-files-found: error
