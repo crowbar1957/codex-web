@@ -1,0 +1,25 @@
+diff --git a/.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js b/.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js
+index b12b476..867bc57 100644
+--- a/.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js
++++ b/.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js
+@@ -173519,10 +173519,16 @@ ${t}`;
+               await this.getRemoteControlClientEnrollmentStatus();
+             this.catalog.update({ localRemoteControlClientId: e });
+           } catch (e) {
+-            eMd().warning("refresh_local_remote_control_client_id_failed", {
+-              safe: {},
+-              sensitive: { error: e },
+-            });
++            if (
++              !(
++                e instanceof Error &&
++                e.message.startsWith("Sign in to ChatGPT")
++              )
++            )
++              eMd().warning("refresh_local_remote_control_client_id_failed", {
++                safe: {},
++                sensitive: { error: e },
++              });
+           }
+         }
+         async refreshRemoteControlClientAuthorizationState() {
