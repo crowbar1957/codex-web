@@ -705,6 +705,42 @@ class WebContentsView {
 }
 
 
+// "关闭 Codex" entry inserted after the File menu's quit item: the
+// desktop quit only closes windows, this one exits the server process
+// itself. SIGTERM first so cleanup handlers can run, with a hard exit
+// fallback. Note a service manager with Restart=always will relaunch it.
+function insertCloseCodexMenuItem(menu: Menu): void {
+  for (const top of menu.items) {
+    const items = top.submenu?.items;
+    if (!items) continue;
+    if (items.some((item) => item.label === "关闭 Codex")) return;
+    const quitIndex = items.findIndex(
+      (item) =>
+        item.role === "quit" ||
+        (typeof item.label === "string" &&
+          /退出|quit|exit/i.test(item.label)),
+    );
+    if (quitIndex === -1) continue;
+    const closeItem = new MenuItem({
+      label: "关闭 Codex",
+      click: () => {
+        log("menu: 关闭 Codex, exiting server process", []);
+        setTimeout(() => process.exit(0), 2000);
+        process.kill(process.pid, "SIGTERM");
+      },
+    });
+    closeItem.visible = true;
+    closeItem.enabled = true;
+    closeItem.type = "normal";
+    const withCommandId = closeItem as MenuItem & { commandId?: number };
+    if (typeof withCommandId.commandId !== "number") {
+      withCommandId.commandId = 987654321;
+    }
+    items.splice(quitIndex + 1, 0, closeItem);
+    return;
+  }
+}
+
 class Menu {
   static applicationMenu: Menu | null = null;
   items: MenuItem[] = [];
@@ -721,6 +757,7 @@ class Menu {
 
   static setApplicationMenu(menu: Menu | null): void {
     log("Menu.setApplicationMenu", [menu]);
+    if (menu) insertCloseCodexMenuItem(menu);
     Menu.applicationMenu = menu;
   }
 
